@@ -1,6 +1,5 @@
 package com.citi.mobile.feature.transfer
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -54,7 +53,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,7 +67,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -81,11 +78,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import com.citi.mobile.data.MockBank
 import com.citi.mobile.data.TransferPayee
 import com.citi.mobile.data.masked
 import com.citi.mobile.data.money
+import com.citi.mobile.ui.components.LightStatusBarIcons
 import com.citi.mobile.ui.components.CitiLogo
 import com.citi.mobile.ui.components.CitiPrimaryButton
 import com.citi.mobile.ui.components.CitiTopBar
@@ -129,7 +126,7 @@ fun TransferScreen(initialPayeeId: String?, onClose: () -> Unit, onDone: () -> U
         }
     }
 
-    LightStatusBarIcons(dark = state.step == TransferStep.DONE)
+    if (state.step == TransferStep.DONE) LightStatusBarIcons()
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         AnimatedContent(
@@ -155,20 +152,6 @@ fun TransferScreen(initialPayeeId: String?, onClose: () -> Unit, onDone: () -> U
                 )
             }
         }
-    }
-}
-
-/** Switches status bar icons to white while the navy success screen is shown. */
-@Composable
-private fun LightStatusBarIcons(dark: Boolean) {
-    val view = LocalView.current
-    if (view.isInEditMode) return
-    DisposableEffect(dark) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val previous = controller?.isAppearanceLightStatusBars
-        if (dark) controller?.isAppearanceLightStatusBars = false
-        onDispose { if (previous != null) controller.isAppearanceLightStatusBars = previous }
     }
 }
 

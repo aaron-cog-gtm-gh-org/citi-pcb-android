@@ -37,6 +37,7 @@ import com.citi.mobile.ui.components.CitiBottomBar
 import com.citi.mobile.ui.components.CitiCard
 import com.citi.mobile.ui.components.CitiLogo
 import com.citi.mobile.ui.components.CitiSecondaryButton
+import com.citi.mobile.ui.components.LightStatusBarIcons
 import com.citi.mobile.ui.theme.CitiBlue
 import com.citi.mobile.ui.theme.CitiDivider
 import com.citi.mobile.ui.theme.CitiInkMuted
@@ -47,6 +48,7 @@ import com.citi.mobile.ui.theme.CitiSurface
 
 @Composable
 fun ProfileScreen(onTabSelected: (BottomTab) -> Unit, onSignOut: () -> Unit) {
+    LightStatusBarIcons()
     val customer = MockBank.customer
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

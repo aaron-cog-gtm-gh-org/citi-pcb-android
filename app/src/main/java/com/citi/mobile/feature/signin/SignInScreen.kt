@@ -1,6 +1,5 @@
 package com.citi.mobile.feature.signin
 
-import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -49,7 +48,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,7 +65,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -78,8 +75,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import com.citi.mobile.data.MockBank
+import com.citi.mobile.ui.components.LightStatusBarIcons
 import com.citi.mobile.ui.components.CitiLogo
 import com.citi.mobile.ui.theme.CitiBlue
 import com.citi.mobile.ui.theme.CitiInk
@@ -126,7 +123,7 @@ fun SignInScreen(onSignIn: () -> Unit) {
         }
     }
 
-    LightStatusBarIcons(light = false)
+    LightStatusBarIcons()
 
     BoxWithConstraints(
         Modifier
@@ -413,16 +410,3 @@ private fun QuickTile(icon: ImageVector, label: String, modifier: Modifier = Mod
     }
 }
 
-/** Sets status bar icon color while this screen is shown, restoring the previous value after. */
-@Composable
-internal fun LightStatusBarIcons(light: Boolean) {
-    val view = LocalView.current
-    if (view.isInEditMode) return
-    DisposableEffect(light) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val previous = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = light
-        onDispose { if (previous != null) controller.isAppearanceLightStatusBars = previous }
-    }
-}
