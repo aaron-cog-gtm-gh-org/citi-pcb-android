@@ -79,5 +79,6 @@ class CardControlsStateTest {
         assertTrue(cancelled.locked)
         assertTrue(cancelled.toggleLock().locked)
         assertEquals("Card cancelled", cancelled.lockLabel)
+        assertEquals(cancelled.limit, cancelled.withLimit(MockBank.CARD_LIMIT_MAX).limit, 0.0)
     }
 }

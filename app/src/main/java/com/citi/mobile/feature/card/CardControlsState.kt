@@ -35,7 +35,7 @@ data class CardControlsState(
 
     fun dismissReported(): CardControlsState = copy(reported = false)
 
-    fun withLimit(value: Double): CardControlsState = copy(limit = snapLimit(value))
+    fun withLimit(value: Double): CardControlsState = if (cancelled) this else copy(limit = snapLimit(value))
 
     val cardNumber: String get() = if (showDetails) MockBank.CARD_FULL_NUMBER else "•••• •••• •••• ${MockBank.card.last4}"
     val expiry: String get() = if (showDetails) MockBank.CARD_EXPIRY else "••/••"

@@ -185,6 +185,7 @@ fun CardControlsScreen(onBack: () -> Unit) {
                     WhiteGroup(Modifier.padding(vertical = 12.dp)) {
                         SpendingLimitSlider(
                             limit = state.limit,
+                            enabled = !state.cancelled,
                             onChange = { state = state.withLimit(it) },
                         )
                         Row(Modifier.fillMaxWidth()) {
@@ -455,7 +456,7 @@ private fun SettingRow(
 }
 
 @Composable
-private fun SpendingLimitSlider(limit: Double, onChange: (Double) -> Unit) {
+private fun SpendingLimitSlider(limit: Double, enabled: Boolean, onChange: (Double) -> Unit) {
     val min = MockBank.CARD_LIMIT_MIN
     val max = MockBank.CARD_LIMIT_MAX
     val spentFraction = ((MockBank.CARD_MONTH_SPENT - min) / (max - min)).toFloat()
@@ -466,6 +467,7 @@ private fun SpendingLimitSlider(limit: Double, onChange: (Double) -> Unit) {
         Slider(
             value = limit.toFloat(),
             onValueChange = { onChange(it.toDouble()) },
+            enabled = enabled,
             valueRange = min.toFloat()..max.toFloat(),
             steps = CardControlsState.sliderSteps,
             colors = SliderDefaults.colors(
