@@ -57,4 +57,10 @@ class DepositStateTest {
         assertEquals(MockBank.checking, DepositState().account)
         assertEquals(MockBank.savings, DepositState().selectAccount(MockBank.SAVINGS_ID).account)
     }
+
+    @Test fun draftExistsOncePhotoOrAmountIsAdded() {
+        assertFalse(DepositState().hasDraft)
+        assertTrue(DepositState().toggleFront().hasDraft)
+        assertTrue(DepositState().withAmount("12").hasDraft)
+    }
 }

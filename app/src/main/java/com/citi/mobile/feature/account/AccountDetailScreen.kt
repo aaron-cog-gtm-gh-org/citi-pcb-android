@@ -115,6 +115,7 @@ fun AccountDetailScreen(accountId: String, onBack: () -> Unit) {
             Column(
                 Modifier
                     .fillMaxSize()
+                    .navigationBarsPadding()
                     .verticalScroll(rememberScrollState()),
             ) {
                 AccountHeader(
@@ -126,8 +127,7 @@ fun AccountDetailScreen(accountId: String, onBack: () -> Unit) {
                 )
                 Column(
                     Modifier
-                        .padding(16.dp)
-                        .navigationBarsPadding(),
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     FilterChips(selected = filter, onSelect = { filter = it })

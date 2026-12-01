@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +47,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,8 +132,30 @@ fun DepositScreen(onClose: () -> Unit, onDone: () -> Unit) {
 @Composable
 private fun DepositForm(state: DepositState, onChange: (DepositState) -> Unit, onClose: () -> Unit) {
     val processing = state.phase == DepositPhase.PROCESSING
+    var confirmDiscard by remember { mutableStateOf(false) }
+    BackHandler(enabled = state.hasDraft) { confirmDiscard = true }
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text("Discard this deposit?") },
+            text = { Text("Your check photos and amount won't be saved.") },
+            confirmButton = {
+                TextButton(onClick = { confirmDiscard = false; onClose() }) {
+                    Text("Discard", color = CitiError)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing", color = CitiBlue) }
+            },
+            containerColor = CitiSurface,
+        )
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
-        CitiTopBar(title = "Deposit a check", onNavigate = onClose, nav = TopBarNav.CLOSE)
+        CitiTopBar(
+            title = "Deposit a check",
+            onNavigate = { if (state.hasDraft) confirmDiscard = true else onClose() },
+            nav = TopBarNav.CLOSE,
+        )
         Column(
             Modifier
                 .weight(1f)
@@ -361,6 +387,9 @@ private fun DrawScope.drawCheckBack() {
 @Composable
 private fun AmountField(value: String, error: Boolean, enabled: Boolean, onValueChange: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
+    val focusManager = LocalFocusManager.current
+    var focused by remember { mutableStateOf(false) }
+    BackHandler(enabled = focused) { focusManager.clearFocus() }
     val amountStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = CitiInk, fontFamily = MaterialTheme.typography.titleLarge.fontFamily)
     Row(
         Modifier
@@ -384,7 +413,7 @@ private fun AmountField(value: String, error: Boolean, enabled: Boolean, onValue
                 textStyle = amountStyle,
                 cursorBrush = SolidColor(CitiBlue),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
             )
         }
     }

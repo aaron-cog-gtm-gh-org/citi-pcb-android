@@ -19,6 +19,7 @@ data class DepositState(
     val overLimit: Boolean get() = amount > MockBank.DAILY_DEPOSIT_LIMIT
     val canSubmit: Boolean get() = photoCount == 2 && amount > 0 && !overLimit
     val account: Account get() = MockBank.account(accountId)
+    val hasDraft: Boolean get() = phase == DepositPhase.FORM && (photoCount > 0 || amountText.isNotEmpty())
 
     val ctaLabel: String
         get() = when {

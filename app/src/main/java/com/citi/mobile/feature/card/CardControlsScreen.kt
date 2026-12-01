@@ -149,7 +149,7 @@ fun CardControlsScreen(onBack: () -> Unit) {
                             ) {
                                 Icon(Icons.Outlined.Lock, null, tint = CitiInkMuted, modifier = Modifier.size(14.dp))
                                 Text(
-                                    "Unlock your card to change these settings",
+                                    if (state.cancelled) "A replacement card is on its way" else "Unlock your card to change these settings",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = CitiInkMuted,
                                 )
@@ -270,7 +270,7 @@ fun CardControlsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun CreditCardVisual(state: CardControlsState) {
-    val cardAlpha by animateFloatAsState(if (state.reported) 0.55f else 1f, label = "cardAlpha")
+    val cardAlpha by animateFloatAsState(if (state.cancelled) 0.55f else 1f, label = "cardAlpha")
     val top by animateColorAsState(if (state.locked) LockedCardTop else CitiNavy, label = "cardTop")
     val bottom by animateColorAsState(if (state.locked) LockedCardBottom else CitiBlue, label = "cardBottom")
     val mid by animateColorAsState(if (state.locked) LockedCardBottom else CitiLogoBlue, label = "cardMid")
@@ -362,7 +362,7 @@ private fun CreditCardVisual(state: CardControlsState) {
                 Icon(Icons.Outlined.Lock, null, tint = CitiSurface, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    if (state.reported) "Card cancelled" else "Card locked",
+                    if (state.cancelled) "Card cancelled" else "Card locked",
                     color = CitiSurface,
                     style = MaterialTheme.typography.titleMedium,
                 )

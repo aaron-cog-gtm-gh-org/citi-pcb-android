@@ -73,4 +73,11 @@ class CardControlsStateTest {
         assertEquals("$2,500", CardControlsState.wholeDollars(2500.0))
         assertEquals("$1,152", CardControlsState.wholeDollars(MockBank.CARD_MONTH_SPENT))
     }
+
+    @Test fun cancelledCardCannotBeUnlocked() {
+        val cancelled = CardControlsState().openReport().confirmReport().dismissReported()
+        assertTrue(cancelled.locked)
+        assertTrue(cancelled.toggleLock().locked)
+        assertEquals("Card cancelled", cancelled.lockLabel)
+    }
 }

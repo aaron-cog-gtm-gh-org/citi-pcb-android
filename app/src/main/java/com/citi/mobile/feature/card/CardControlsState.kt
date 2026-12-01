@@ -14,11 +14,12 @@ data class CardControlsState(
     val limit: Double = MockBank.CARD_LIMIT_DEFAULT,
     val reporting: Boolean = false,
     val reported: Boolean = false,
+    val cancelled: Boolean = false,
 ) {
     /** Switches read as off while the card is locked, matching the mockup. */
     fun isOn(setting: CardSetting): Boolean = !locked && settings[setting.id] == true
 
-    fun toggleLock(): CardControlsState = copy(locked = !locked)
+    fun toggleLock(): CardControlsState = if (cancelled) this else copy(locked = !locked)
 
     fun toggleDetails(): CardControlsState = copy(showDetails = !showDetails)
 
@@ -30,7 +31,7 @@ data class CardControlsState(
     fun closeReport(): CardControlsState = copy(reporting = false)
 
     fun confirmReport(): CardControlsState =
-        copy(reporting = false, reported = true, locked = true, showDetails = false)
+        copy(reporting = false, reported = true, cancelled = true, locked = true, showDetails = false)
 
     fun dismissReported(): CardControlsState = copy(reported = false)
 
@@ -39,7 +40,12 @@ data class CardControlsState(
     val cardNumber: String get() = if (showDetails) MockBank.CARD_FULL_NUMBER else "•••• •••• •••• ${MockBank.card.last4}"
     val expiry: String get() = if (showDetails) MockBank.CARD_EXPIRY else "••/••"
     val cvv: String get() = if (showDetails) MockBank.CARD_CVV else "•••"
-    val lockLabel: String get() = if (locked) "Unlock card" else "Lock card"
+    val lockLabel: String
+        get() = when {
+            cancelled -> "Card cancelled"
+            locked -> "Unlock card"
+            else -> "Lock card"
+        }
     val detailsLabel: String get() = if (showDetails) "Hide details" else "Show details"
     val limitBelowSpent: Boolean get() = limit < MockBank.CARD_MONTH_SPENT
 
